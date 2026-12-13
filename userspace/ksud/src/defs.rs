@@ -106,13 +106,13 @@ mod android {
     /// mount or merge this file into /system/etc/hosts.
     pub const HOSTS_FILE: &str = concatcp!(WORKING_DIR, "hosts");
 
-    pub const KAZEZYGISK_FLAG: &str = concatcp!(WORKING_DIR, ".kazezygisk");
+    pub const KAZEZYGISK_FLAG: &str = concatcp!(WORKING_DIR, ".dzg");
     /// Flag used by the NyaZygisk-backed built-in. Renamed in place on the first
     /// KazeZygisk start so an upgrade does not silently turn Zygisk off.
     pub const LEGACY_KAZEZYGISK_FLAG: &str = concatcp!(WORKING_DIR, ".builtin_zygisk");
     /// Where ksud stages the built-in Zygisk binaries and its `module.prop`,
     /// the role `$MODDIR` plays for the standalone module.
-    pub const KAZEZYGISK_DIR: &str = concatcp!(WORKING_DIR, "kazezygisk/");
+    pub const KAZEZYGISK_DIR: &str = concatcp!(WORKING_DIR, "dzg/");
     /// Staging directory the NyaZygisk-backed built-in used. Removed after the
     /// monitor it may still belong to has exited.
     pub const LEGACY_KAZEZYGISK_DIR: &str = concatcp!(WORKING_DIR, "zygisk/");

@@ -44,7 +44,7 @@ import java.util.zip.ZipFile
 private const val TAG = "KsuCli"
 
 fun getKsuDaemonPath(): String {
-    return ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
+    return ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libnimbusd.so"
 }
 
 // Single-quote a value for safe interpolation
@@ -1055,7 +1055,7 @@ private suspend fun readExtensionValue(args: String): Long? = withContext(Dispat
  * ABI 2+ kernels additionally emit `EXTENSION_LIST_V3` rows built from the
  * kernel's handler table. When those are present they are the whole answer:
  * they include handlers this build has no [ExtensionId] for, and they carry
- * every field, so no V1/V2 merge is needed. One shell pays the libksud.so
+ * every field, so no V1/V2 merge is needed. One shell pays the libnimbusd.so
  * startup + root handshake + teardown cost once per refresh, and the parse
  * is linear in the number of extensions.
  */

@@ -58,13 +58,13 @@ const FAILURE_LIMIT: u32 = 3;
 const LOG_BACKUPS: u32 = 3;
 const LOG_MAX_BYTES: u64 = 1024 * 1024;
 
-const FAILURES_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_failures");
-const BLOCKED_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_blocked");
-const QUARANTINE_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_quarantine");
+const FAILURES_PATH: &str = concatcp!(WORKING_DIR, ".dzg_failures");
+const BLOCKED_PATH: &str = concatcp!(WORKING_DIR, ".dzg_blocked");
+const QUARANTINE_PATH: &str = concatcp!(WORKING_DIR, ".dzg_quarantine");
 /// Survives a disable: a report is what the user keeps after the engine is gone.
-const REPORT_DIR: &str = concatcp!(WORKING_DIR, "kazezygisk/reports/");
+const REPORT_DIR: &str = concatcp!(WORKING_DIR, "dzg/reports/");
 /// Receipt of the last completed boot, rewritten on every `boot-completed`.
-const HEALTH_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_health.json");
+const HEALTH_PATH: &str = concatcp!(WORKING_DIR, ".dzg_health.json");
 
 /// Bring an install from the NyaZygisk-backed built-in over to KazeZygisk.
 ///
@@ -2325,7 +2325,7 @@ pub fn rotate_logs() {
 pub fn create_report() -> Result<PathBuf> {
     ensure_dir_exists(report_dir())?;
     let stamp = unix_now();
-    let path = report_dir().join(format!("kazezygisk-report-{stamp}.zip"));
+    let path = report_dir().join(format!("dzg-report-{stamp}.zip"));
     let file = File::create(&path).with_context(|| format!("create {}", path.display()))?;
     let mut zip = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()
