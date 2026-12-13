@@ -1,7 +1,7 @@
 //! SuSFS syscall constants.
 //!
 //! Magic numbers / command IDs / buffer sizes shared between every other
-//! submodule. Mirrors `susfs_defs.h` from the official `ksu_susfs` userspace
+//! submodule. Mirrors `susfs_defs.h` from the official `susfs` userspace
 //! tool.
 
 /// `reboot(2)` magic #1 expected by the SuSFS kernel module.

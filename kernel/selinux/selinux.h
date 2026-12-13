@@ -9,7 +9,7 @@
 #define KSU_COMPAT_USE_SELINUX_STATE
 #endif
 
-#define KERNEL_SU_DOMAIN "ksu"
+#define KERNEL_SU_DOMAIN "dusk"
 #define KERNEL_SU_FILE "ksu_file"
 
 #define KERNEL_SU_CONTEXT "u:r:" KERNEL_SU_DOMAIN ":s0"

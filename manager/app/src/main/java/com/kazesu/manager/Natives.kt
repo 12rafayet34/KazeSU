@@ -32,7 +32,7 @@ object Natives {
     const val MINIMAL_SUPPORTED_KERNEL_FULL = "v3.0.0"
 
     // 12040: Support disable sucompat mode
-    const val KERNEL_SU_DOMAIN = "u:r:ksu:s0"
+    const val KERNEL_SU_DOMAIN = "u:r:dusk:s0"
 
     const val ROOT_UID = 0
     const val ROOT_GID = 0
