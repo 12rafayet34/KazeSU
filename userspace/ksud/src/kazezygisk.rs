@@ -84,6 +84,20 @@ pub fn migrate_legacy() {
         }
     }
 
+    // The private rename changed the enable flag from ".kazezygisk" to ".dzg".
+    // Preserve the enabled state across the upgrade, otherwise Zygisk and its
+    // modules (e.g. Vector) silently turn off.
+    let renamed_flag = Path::new(concatcp!(WORKING_DIR, ".kazezygisk"));
+    if renamed_flag.exists() {
+        if new_flag.exists() {
+            let _ = fs::remove_file(renamed_flag);
+        } else if let Err(e) = fs::rename(renamed_flag, new_flag) {
+            warn!("Failed to migrate the renamed Zygisk flag: {e}");
+        } else {
+            info!("Migrated the renamed Zygisk flag to the private name");
+        }
+    }
+
     // A monitor from the previous build runs out of the old staging dir. Removing
     // its binaries while it traces init would be worse than leaving them for the
     // reboot, so only prune when the directory has no live process.
@@ -97,6 +111,12 @@ pub fn migrate_legacy() {
                 let _ = fs::write(Path::new(KAZEZYGISK_WORK_DIR).join("config.prop"), content);
             }
         }
+    }
+
+    // Same for the renamed-away "kazezygisk" staging dir.
+    let renamed_dir = Path::new(concatcp!(WORKING_DIR, "kazezygisk/"));
+    if renamed_dir.exists() && !any_staged_process_in(renamed_dir) {
+        remove_leftover(concatcp!(WORKING_DIR, "kazezygisk/"));
     }
 }
 
