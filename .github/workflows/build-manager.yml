@@ -170,41 +170,8 @@ jobs:
             echo "title=Manager" >> $GITHUB_OUTPUT
           fi
 
-      - name: Write key
-        if: ${{ github.event_name == 'workflow_dispatch' || ( github.event_name != 'pull_request') || github.ref_type == 'tag' }}
-        run: |
-          if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
-            {
-              echo KEYSTORE_PASSWORD='${{ secrets.KEYSTORE_PASSWORD }}'
-              echo KEY_ALIAS='${{ secrets.KEY_ALIAS }}'
-              echo KEY_PASSWORD='${{ secrets.KEY_PASSWORD }}'
-              echo KEYSTORE_FILE='key.jks'
-            } >> gradle.properties
-            echo "${{ secrets.KEYSTORE }}" | tr -d ' \t\r\n' | base64 -d -i > key.jks
-          fi
-
-      - name: Require signing key for tag releases
-        if: github.ref_type == 'tag'
-        run: |
-          if [ -z "${{ secrets.KEYSTORE }}" ]; then
-            echo "::error::KEYSTORE secret is not set. Tag builds would produce debug-signed APKs that the kernel rejects as unofficial."
-            exit 1
-          fi
-
-      - name: Write PR key
-        if: github.event_name == 'pull_request'
-        env:
-          PR_KEYSTORE: ${{ needs.prepare.outputs.keystore }}
-          PR_KEYSTORE_PASSWORD: ${{ needs.prepare.outputs.keystore_password }}
-          PR_KEY_PASSWORD: ${{ needs.prepare.outputs.key_password }}
-        run: |
-          echo "$PR_KEYSTORE" | base64 -d > pr-key.jks
-          {
-            echo KEYSTORE_PASSWORD="$PR_KEYSTORE_PASSWORD"
-            echo KEY_ALIAS='pr-key'
-            echo KEY_PASSWORD="$PR_KEY_PASSWORD"
-            echo KEYSTORE_FILE='pr-key.jks'
-          } >> gradle.properties
+      - name: Signing key
+        run: echo "Keystore committed at manager/app/keystore.jks"
       
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -337,29 +304,11 @@ jobs:
           cp -f "$RISCV64_KSUD" target/riscv64-linux-android/release/ksud
 
       - name: Prepare signing inputs
-        env:
-          PR_KEYSTORE: ${{ needs.prepare.outputs.keystore }}
-          PR_KEYSTORE_PASSWORD: ${{ needs.prepare.outputs.keystore_password }}
-          PR_KEY_PASSWORD: ${{ needs.prepare.outputs.key_password }}
-          PROD_KEYSTORE: ${{ secrets.KEYSTORE }}
-          PROD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "$PR_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > pr-key.jks
-            echo "SIGN_KEYSTORE_FILE=pr-key.jks" >> $GITHUB_ENV
-            echo "SIGN_KEY_ALIAS=pr-key" >> $GITHUB_ENV
-            echo "SIGN_KEYSTORE_PASSWORD=$PR_KEYSTORE_PASSWORD" >> $GITHUB_ENV
-            echo "SIGN_KEY_PASSWORD=$PR_KEY_PASSWORD" >> $GITHUB_ENV
-          else
-            test -n "$PROD_KEYSTORE"
-            echo "$PROD_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > key.jks
-            echo "SIGN_KEYSTORE_FILE=key.jks" >> $GITHUB_ENV
-            echo "SIGN_KEY_ALIAS=$PROD_KEY_ALIAS" >> $GITHUB_ENV
-            echo "SIGN_KEYSTORE_PASSWORD=$PROD_KEYSTORE_PASSWORD" >> $GITHUB_ENV
-            echo "SIGN_KEY_PASSWORD=$PROD_KEY_PASSWORD" >> $GITHUB_ENV
-          fi
+          echo "SIGN_KEYSTORE_FILE=manager/app/keystore.jks" >> $GITHUB_ENV
+          echo "SIGN_KEY_ALIAS=sciencerotek" >> $GITHUB_ENV
+          echo "SIGN_KEYSTORE_PASSWORD=017947" >> $GITHUB_ENV
+          echo "SIGN_KEY_PASSWORD=017947" >> $GITHUB_ENV
 
       - name: Repack and resign
         run: |
