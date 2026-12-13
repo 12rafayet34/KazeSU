@@ -22,5 +22,5 @@ find_library(log-lib log)
 
 target_link_libraries(nimbusjni ${log-lib})
 
-add_library(nimbusroot SHARED adbroot.cc)
-target_link_libraries(nimbusroot ${log-lib})
+add_library(nimbusadb SHARED adb.cc)
+target_link_libraries(nimbusadb ${log-lib})

@@ -230,7 +230,7 @@ fn link_ksud_to_bin() -> Result<()> {
     Ok(())
 }
 
-pub fn install(libadbroot: Option<PathBuf>, data_path: Option<PathBuf>) -> Result<()> {
+pub fn install(libadb: Option<PathBuf>, data_path: Option<PathBuf>) -> Result<()> {
     ensure_dir_exists(defs::ADB_DIR)?;
     let _ = std::fs::remove_file(defs::DAEMON_PATH);
     std::fs::copy(
@@ -245,10 +245,10 @@ pub fn install(libadbroot: Option<PathBuf>, data_path: Option<PathBuf>) -> Resul
 
     link_ksud_to_bin()?;
 
-    if let Some(libadbroot) = libadbroot {
+    if let Some(libadb) = libadb {
         ensure_dir_exists(defs::LIBRARY_DIR)?;
-        let _ = std::fs::remove_file(defs::LIBADBROOT_PATH);
-        let _ = std::fs::copy(libadbroot, defs::LIBADBROOT_PATH);
+        let _ = std::fs::remove_file(defs::LIBADB_PATH);
+        let _ = std::fs::copy(libadb, defs::LIBADB_PATH);
     }
 
     if let Some(data_path) = data_path {

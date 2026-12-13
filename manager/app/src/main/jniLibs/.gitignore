@@ -1,6 +1,6 @@
 libnimbusd.so
 libnimbusjni.so
-libnimbusroot.so
+libnimbusadb.so
 libnimbuskpm.so
 libksud.so
 libkernelsu.so

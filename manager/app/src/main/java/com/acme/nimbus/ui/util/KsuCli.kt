@@ -142,8 +142,8 @@ private suspend fun readFeatureValue(args: String): Long? = withContext(Dispatch
 
 fun install() {
     val start = SystemClock.elapsedRealtime()
-    val libadbroot = File(ksuApp.applicationInfo.nativeLibraryDir, "libnimbusroot.so").absolutePath
-    val result = execKsud("install --libadbroot $libadbroot --data-path ${ksuApp.applicationInfo.deviceProtectedDataDir}", true)
+    val libadb = File(ksuApp.applicationInfo.nativeLibraryDir, "libnimbusadb.so").absolutePath
+    val result = execKsud("install --libadb $libadb --data-path ${ksuApp.applicationInfo.deviceProtectedDataDir}", true)
     Log.w(TAG, "install result: $result, cost: ${SystemClock.elapsedRealtime() - start}ms")
 }
 

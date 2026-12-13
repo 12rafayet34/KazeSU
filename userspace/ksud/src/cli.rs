@@ -116,7 +116,7 @@ enum Commands {
     /// Install KernelSU userspace component to system
     Install {
         #[arg(long, default_value = None)]
-        libadbroot: Option<PathBuf>,
+        libadb: Option<PathBuf>,
 
         #[arg(long, default_value = None)]
         data_path: Option<PathBuf>,
@@ -1471,9 +1471,9 @@ pub fn run() -> Result<()> {
             }
         }
         Commands::Install {
-            libadbroot,
+            libadb,
             data_path,
-        } => utils::install(libadbroot, data_path),
+        } => utils::install(libadb, data_path),
         Commands::Unload => crate::unload::unload(),
         Commands::Uninstall { package_name } => utils::uninstall(&package_name),
         Commands::Sepolicy { command } => match command {
