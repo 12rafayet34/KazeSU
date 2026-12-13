@@ -316,12 +316,12 @@ val downloadKpmTools = tasks.register("downloadKpmTools") {
     // present, subsequent builds use the local copies without contacting GitHub.
     outputs.upToDateWhen {
         val root = kpmToolsDir.get().asFile
-        root.resolve("jniLibs/arm64-v8a/libkptools.so").isFile &&
+        root.resolve("jniLibs/arm64-v8a/libnimbuskpm.so").isFile &&
             root.resolve("assets/kpm/kpimg").isFile
     }
     doLast {
         val root = kpmToolsDir.get().asFile
-        val kptoolsOutput = root.resolve("jniLibs/arm64-v8a/libkptools.so")
+        val kptoolsOutput = root.resolve("jniLibs/arm64-v8a/libnimbuskpm.so")
         val kpimgOutput = root.resolve("assets/kpm/kpimg")
 
         // A pre-seeded copy wins: CI bakes the two files and copies them in after
@@ -407,7 +407,7 @@ val downloadKpmTools = tasks.register("downloadKpmTools") {
         // Publish only after both downloads have passed validation.
         sources.forEach { (name, source) ->
             val relativePath =
-                if (name == "kptools-android") "jniLibs/arm64-v8a/libkptools.so" else "assets/kpm/kpimg"
+                if (name == "kptools-android") "jniLibs/arm64-v8a/libnimbuskpm.so" else "assets/kpm/kpimg"
             val output = root.resolve(relativePath)
             check(output.parentFile.isDirectory || output.parentFile.mkdirs()) { "Cannot create $output" }
             source.copyTo(output, overwrite = true)

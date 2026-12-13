@@ -1,11 +1,14 @@
 libnimbusd.so
+libnimbusjni.so
+libnimbusroot.so
+libnimbuskpm.so
 libksud.so
 libkernelsu.so
+libadbroot.so
 libsusfsd.so
 libzakosign.so
 libandroidx.graphics.path.so
 libmmrl-file-manager.so
 libmmrl-kernelsu.so
-libadbroot.so
 # Release builds randomize the daemon and JNI library names.
 *.so

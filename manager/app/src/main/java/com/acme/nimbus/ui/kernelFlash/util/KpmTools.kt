@@ -24,7 +24,7 @@ class KpmTools private constructor(
             context: Context,
             directory: File,
         ): KpmTools {
-            val executable = File(context.applicationInfo.nativeLibraryDir, "libkptools.so")
+            val executable = File(context.applicationInfo.nativeLibraryDir, "libnimbuskpm.so")
             check(executable.isFile && executable.canExecute()) { "Bundled kptools-android is unavailable" }
             check(directory.isDirectory || directory.mkdirs()) { "Cannot create KPM work directory" }
             val kpimg = File(directory, "kpimg")

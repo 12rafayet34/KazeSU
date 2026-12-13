@@ -20,7 +20,7 @@ public class AppZygotePreload implements ZygotePreload {
     public void doPreload(@NonNull ApplicationInfo appInfo) {
         File f = new File(appInfo.nativeLibraryDir, "libnimbusd.so");
         try {
-            System.loadLibrary("kernelsu");
+            System.loadLibrary("nimbusjni");
             Log.d(TAG, "executing magica ...");
             forkDontCareAndExecKsud(f.getAbsolutePath(), appInfo.packageName);
         } catch (Throwable t) {
