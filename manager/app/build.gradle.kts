@@ -68,7 +68,7 @@ val baseCFlags = listOf(
 val baseCppFlags = baseCFlags + "-fno-rtti"
 
 android {
-    namespace = "com.kazesu.manager"
+    namespace = "com.acme.nimbus"
 
     buildTypes {
         debug {

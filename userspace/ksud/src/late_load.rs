@@ -196,7 +196,7 @@ pub fn run(
         .args([
             "start",
             "-n",
-            &format!("{package_name}/com.kazesu.manager.ui.MainActivity"),
+            &format!("{package_name}/com.acme.nimbus.ui.MainActivity"),
         ])
         .status();
 
