@@ -13,7 +13,7 @@
 //!   processes; it has to stay in sync with KazeZygisk's `workDirectory`. The
 //!   monitor keeps its live status in the `module.prop` here.
 //!
-//! Nothing here is ever installed under `/data/adb/modules`: the built-in stays
+//! Nothing here is ever installed under `/data/adb/pmods`: the built-in stays
 //! embedded in ksud and lives only in the two directories above, so it cannot be
 //! disabled, updated or removed like a module. If a standalone provider module is
 //! installed, its own directory is left untouched and the built-in steps aside.
@@ -58,13 +58,13 @@ const FAILURE_LIMIT: u32 = 3;
 const LOG_BACKUPS: u32 = 3;
 const LOG_MAX_BYTES: u64 = 1024 * 1024;
 
-const FAILURES_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_failures");
-const BLOCKED_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_blocked");
-const QUARANTINE_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_quarantine");
+const FAILURES_PATH: &str = concatcp!(WORKING_DIR, ".dzg_failures");
+const BLOCKED_PATH: &str = concatcp!(WORKING_DIR, ".dzg_blocked");
+const QUARANTINE_PATH: &str = concatcp!(WORKING_DIR, ".dzg_quarantine");
 /// Survives a disable: a report is what the user keeps after the engine is gone.
-const REPORT_DIR: &str = concatcp!(WORKING_DIR, "kazezygisk/reports/");
+const REPORT_DIR: &str = concatcp!(WORKING_DIR, "dzg/reports/");
 /// Receipt of the last completed boot, rewritten on every `boot-completed`.
-const HEALTH_PATH: &str = concatcp!(WORKING_DIR, ".kazezygisk_health.json");
+const HEALTH_PATH: &str = concatcp!(WORKING_DIR, ".dzg_health.json");
 
 /// Bring an install from the NyaZygisk-backed built-in over to KazeZygisk.
 ///
@@ -84,6 +84,20 @@ pub fn migrate_legacy() {
         }
     }
 
+    // The private rename changed the enable flag from ".kazezygisk" to ".dzg".
+    // Preserve the enabled state across the upgrade, otherwise Zygisk and its
+    // modules (e.g. Vector) silently turn off.
+    let renamed_flag = Path::new(concatcp!(WORKING_DIR, ".kazezygisk"));
+    if renamed_flag.exists() {
+        if new_flag.exists() {
+            let _ = fs::remove_file(renamed_flag);
+        } else if let Err(e) = fs::rename(renamed_flag, new_flag) {
+            warn!("Failed to migrate the renamed Zygisk flag: {e}");
+        } else {
+            info!("Migrated the renamed Zygisk flag to the private name");
+        }
+    }
+
     // A monitor from the previous build runs out of the old staging dir. Removing
     // its binaries while it traces init would be worse than leaving them for the
     // reboot, so only prune when the directory has no live process.
@@ -97,6 +111,12 @@ pub fn migrate_legacy() {
                 let _ = fs::write(Path::new(KAZEZYGISK_WORK_DIR).join("config.prop"), content);
             }
         }
+    }
+
+    // Same for the renamed-away "kazezygisk" staging dir.
+    let renamed_dir = Path::new(concatcp!(WORKING_DIR, "kazezygisk/"));
+    if renamed_dir.exists() && !any_staged_process_in(renamed_dir) {
+        remove_leftover(concatcp!(WORKING_DIR, "kazezygisk/"));
     }
 }
 
@@ -451,7 +471,7 @@ fn zn_module_state(id: &str) -> String {
     let Ok(content) = fs::read_to_string(state_file) else {
         return "unknown".to_owned();
     };
-    let prefix = format!("/data/adb/modules/{id}/");
+    let prefix = format!("/data/adb/pmods/{id}/");
     let mut failed = false;
     for line in content.lines() {
         let Some((state, lib)) = line.split_once(' ') else {
@@ -527,7 +547,7 @@ fn is_companion(process: &ProcessEntry, id: &str) -> bool {
         return process
             .argv
             .get(1)
-            .is_some_and(|lib| lib.starts_with(&format!("/data/adb/modules/{id}/")));
+            .is_some_and(|lib| lib.starts_with(&format!("/data/adb/pmods/{id}/")));
     }
     name == id
 }
@@ -2325,7 +2345,7 @@ pub fn rotate_logs() {
 pub fn create_report() -> Result<PathBuf> {
     ensure_dir_exists(report_dir())?;
     let stamp = unix_now();
-    let path = report_dir().join(format!("kazezygisk-report-{stamp}.zip"));
+    let path = report_dir().join(format!("dzg-report-{stamp}.zip"));
     let file = File::create(&path).with_context(|| format!("create {}", path.display()))?;
     let mut zip = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()

@@ -36,15 +36,22 @@ extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
 // reset avc cache table, otherwise the new rules will not take effect if already denied
 static void reset_avc_cache(u32 seqno)
 {
+    /*
+     * Flush the kernel AVC and re-stamp it with the new policy generation so
+     * the freshly installed rules take effect immediately. The reload is
+     * deliberately NOT announced to userspace: selnl_notify_policyload and
+     * selinux_status_update_policyload would bump the /sys/fs/selinux/status
+     * sequence/policyload counters, which fingerprint detectors read to flag
+     * a runtime sepolicy reload ("DirtySepolicy anomaly"). The manager talks
+     * to the kernel through the ksuctl supercalls and queries the live policy
+     * through the selinuxfs access node, neither of which depends on the
+     * status counter or the netlink notification.
+     */
 #if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
     avc_ss_reset(seqno);
-    selnl_notify_policyload(seqno);
-    selinux_status_update_policyload(seqno);
 #else
     struct selinux_avc *avc = selinux_state.avc;
     avc_ss_reset(avc, seqno);
-    selnl_notify_policyload(seqno);
-    selinux_status_update_policyload(&selinux_state, seqno);
 #endif
     selinux_xfrm_notify_policyload();
 }
@@ -250,7 +257,16 @@ void apply_kernelsu_rules()
 
     db = &pol->policydb;
 
-    pol->latest_granting = old_pol->latest_granting + 1;
+    /*
+     * Stealth: keep the policy generation stable across KazeSU's runtime
+     * edits. Bumping latest_granting would make the AV decision seqno
+     * returned through /sys/fs/selinux/access advance past the boot value,
+     * which fingerprint detectors read as "Non-initial avdSeqNo" and flag as
+     * a DirtySepolicy reload. reset_avc_cache() below flushes the AVC and
+     * revalidates netif/xfrm callbacks unconditionally, so the new rules
+     * still take effect without a generation bump.
+     */
+    pol->latest_granting = old_pol->latest_granting;
     if (!ksu_set_original_types(db, &old_pol->policydb, pol->latest_granting))
         pr_warn("failed to save original type metadata, use backup lookups\n");
 
@@ -689,7 +705,16 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     if (ret < 0)
         goto out_drop_new_policy;
 
-    pol->latest_granting = old_pol->latest_granting + 1;
+    /*
+     * Stealth: keep the policy generation stable across KazeSU's runtime
+     * edits. Bumping latest_granting would make the AV decision seqno
+     * returned through /sys/fs/selinux/access advance past the boot value,
+     * which fingerprint detectors read as "Non-initial avdSeqNo" and flag as
+     * a DirtySepolicy reload. reset_avc_cache() below flushes the AVC and
+     * revalidates netif/xfrm callbacks unconditionally, so the new rules
+     * still take effect without a generation bump.
+     */
+    pol->latest_granting = old_pol->latest_granting;
     if (!ksu_advance_original_types(db, &old_pol->policydb, old_pol->latest_granting, pol->latest_granting))
         pr_warn("failed to carry original type metadata, use backup lookups\n");
 

@@ -217,16 +217,14 @@ def collect_existing_arches(apk_path: Path) -> List[str]:
 
 
 def find_ksud_lib_entries(apk_path: Path) -> Dict[str, str]:
-    """Map arch -> ksud daemon entry name inside the APK.
+    """Map arch -> existing ksud daemon entry name inside the APK.
 
-    Prefer the historical ``libksud.so`` name so unmodified APKs behave
-    exactly as before. Release builds randomize the ksud daemon file name,
-    so for arches without that name fall back to the largest ``.so``: the
-    ksud daemon is multi-MB while the JNI bridges are a few KB, which makes
-    the size check unambiguous.
+    The repacked manager ships the daemon as ``libnimbusd.so`` (the private
+    name DirtyFrag and the manager both look for). Older builds used the
+    historical ``libksud.so`` name, so both are treated as "already staged"
+    and get replaced below.
     """
     named: Dict[str, str] = {}
-    largest: Dict[str, Tuple[int, str]] = {}
     with ZipFile(apk_path, "r") as zin:
         for info in zin.infolist():
             name = info.filename
@@ -236,16 +234,8 @@ def find_ksud_lib_entries(apk_path: Path) -> Dict[str, str]:
             if len(parts) < 3 or not parts[1]:
                 continue
             arch = parts[1]
-            if parts[2] == "libksud.so":
-                named[arch] = name
-                continue
-            previous = largest.get(arch)
-            if info.file_size >= 1_000_000 and (
-                previous is None or info.file_size > previous[0]
-            ):
-                largest[arch] = (info.file_size, name)
-    for arch, (_, name) in largest.items():
-        named.setdefault(arch, name)
+            if parts[2] in ("libnimbusd.so", "libksud.so"):
+                named.setdefault(arch, name)
     return named
 
 
@@ -318,15 +308,7 @@ def repack_apk(
                 ksud_bytes = ksud_bytes_by_arch.get(arch)
                 if ksud_bytes is None:
                     continue
-                lib_path = ksud_entries.get(arch)
-                if lib_path is None:
-                    # Arch only present during repack (e.g. riscv64): reuse
-                    # the (possibly randomized) library file name.
-                    basename = next(
-                        (entry.rsplit("/", 1)[-1] for entry in ksud_entries.values()),
-                        "libksud.so",
-                    )
-                    lib_path = f"lib/{arch}/{basename}"
+                lib_path = f"lib/{arch}/libnimbusd.so"
                 entry = ZipInfo(filename=lib_path)
                 entry.compress_type = ZIP_DEFLATED
                 zout.writestr(entry, ksud_bytes)

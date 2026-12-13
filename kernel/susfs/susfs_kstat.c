@@ -2126,7 +2126,7 @@ void susfs_kstat_supercall(unsigned int cmd, void __user **arg)
 out:
 	/* Upstream (fs/susfs.c susfs_add_sus_kstat) writes back ONLY the err field for this
 	 * input-type command, never the whole struct: copying the full struct back would overrun a
-	 * caller whose own struct is smaller/differently laid out (the prebuilt ksu_susfs tool) and
+	 * caller whose own struct is smaller/differently laid out (the prebuilt susfs tool) and
 	 * corrupt its stack - match upstream exactly. */
 	if (copy_to_user(&((struct st_susfs_sus_kstat __user *)*arg)->err,
 			 &info.err, sizeof(info.err)))

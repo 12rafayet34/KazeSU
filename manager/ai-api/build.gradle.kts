@@ -13,7 +13,7 @@ val androidSourceCompatibility = rootProject.extra["androidSourceCompatibility"]
 val androidTargetCompatibility = rootProject.extra["androidTargetCompatibility"] as JavaVersion
 
 android {
-    namespace = "com.kazesu.manager.ai.api"
+    namespace = "com.acme.nimbus.ai.api"
 
     compileSdk {
         version =
